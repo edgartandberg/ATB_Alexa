@@ -1,6 +1,6 @@
-# AtB Bus & Train – Alexa skill for Trondheim
+# AtB Buss & Tog – Alexa-skill for Trondheim
 
-An Amazon Alexa skill that tells you when the next bus or train leaves from your stop, using live real-time data for AtB (Trondheim) and all Norwegian trains.
+En Amazon Alexa-skill som forteller deg når neste buss eller tog går fra holdeplassen din, med sanntidsdata for AtB (Trondheim) og alle tog i Norge.
 
 ```
 "Alexa, ask my bus stop when the next bus leaves."
@@ -8,196 +8,198 @@ An Amazon Alexa skill that tells you when the next bus or train leaves from your
    After that, the 22 to Tiller in 9 minutes."
 ```
 
-Departure data comes from [Entur](https://developer.entur.org/)'s free, open Journey Planner API. You don't need an API key, an AWS account or a credit card. The skill runs on Amazon's free Alexa-hosted service and only needs to be installed on your own account. Nothing gets published to the Alexa store.
+Avgangsdataene kommer fra [Entur](https://developer.entur.org/) sitt gratis og åpne Journey Planner-API. Du trenger ingen API-nøkkel, ingen AWS-konto og intet betalingskort. Skillen kjører på Amazons gratis Alexa-hosted-tjeneste og installeres bare på din egen konto. Ingenting publiseres i Alexa-butikken.
 
-> Although this was built for Trondheim, it works for **any stop in Norway**, because Entur covers all Norwegian public transport. Just use your own stop IDs.
+> Selv om den er laget for Trondheim, fungerer den for **alle holdeplasser i Norge**, fordi Entur dekker all kollektivtrafikk i landet. Bruk bare dine egne holdeplass-ID-er.
 
 ---
 
-## What you can ask
+## Hva du kan spørre om
 
-| You say | What you get |
+Skillen er på engelsk, fordi Alexa ikke støtter norsk.
+
+| Du sier | Du får |
 |---|---|
-| *"Alexa, ask my bus stop when the next bus leaves"* | The next 3 buses from your stop |
-| *"…when does the number 3 leave"* | The next departures for one bus line |
-| *"…when is the next train"* | The next 3 trains from your station |
-| *"…which buses leave at 4 pm"* | Buses from a given time |
-| *"…when does the number 3 leave tomorrow at 8"* | One line, on another day |
-| *"…what trains leave on Monday"* | Trains on a given day |
-| *"Alexa, open my bus stop"* | Same as "next bus" |
+| *"Alexa, ask my bus stop when the next bus leaves"* | De 3 neste bussene fra holdeplassen din |
+| *"…when does the number 3 leave"* | De neste avgangene for én busslinje |
+| *"…when is the next train"* | De 3 neste togene fra stasjonen din |
+| *"…which buses leave at 4 pm"* | Busser fra et bestemt klokkeslett |
+| *"…when does the number 3 leave tomorrow at 8"* | Én linje, på en annen dag |
+| *"…what trains leave on Monday"* | Tog på en bestemt dag |
+| *"Alexa, open my bus stop"* | Det samme som «next bus» |
 
-Departures within 20 minutes are read as "in X minutes". Later ones are read as clock times. If you say a time that has already passed today, the skill assumes you mean tomorrow.
+Avganger innen 20 minutter leses opp som «in X minutes». Senere avganger leses opp som klokkeslett. Sier du et klokkeslett som allerede har vært i dag, regner skillen med at du mener i morgen.
 
 ---
 
-## Files in this repo
+## Filene i dette repoet
 
-| File | What it is |
+| Fil | Hva det er |
 |---|---|
-| `lambda/index.js` | The skill's code. **You edit the settings at the top.** |
-| `lambda/package.json` | Lists the code libraries the skill needs. Paste it in as-is. |
-| `interactionModel.json` | The phrases Alexa understands. Paste it in as-is. |
-| `find-stop.js` | Helper script to look up stop IDs |
+| `lambda/index.js` | Koden til skillen. **Du endrer innstillingene øverst.** |
+| `lambda/package.json` | Lister kodebibliotekene skillen trenger. Limes inn uendret. |
+| `interactionModel.json` | Frasene Alexa forstår. Limes inn uendret. |
+| `find-stop.js` | Hjelpeskript for å finne holdeplass-ID-er |
 
 ---
 
-## Installation
+## Installasjon
 
-Plan for about **20–30 minutes**, most of it waiting for Amazon to set things up. Use a computer, because the Alexa console is awkward on a phone.
+Regn med **20–30 minutter**, mest venting mens Amazon setter opp ting. Bruk en datamaskin, for Alexa-konsollen er tungvint på mobil.
 
-### What you need
+### Dette trenger du
 
-- An Amazon Echo (or the Alexa app) and the Amazon account it's signed in to
-- A computer with a web browser
-- Optional: [Node.js](https://nodejs.org) 18 or newer, if you want to use the stop-finder script
+- En Amazon Echo (eller Alexa-appen) og Amazon-kontoen den er logget inn med
+- En datamaskin med nettleser
+- Valgfritt: [Node.js](https://nodejs.org) versjon 18 eller nyere, hvis du vil bruke skriptet som finner holdeplasser
 
-### Step 1 – Download the files
+### Steg 1 – Last ned filene
 
-Click the green **Code** button at the top of this GitHub page → **Download ZIP**, then unzip it. Or clone the repo:
+Klikk på den grønne **Code**-knappen øverst på denne GitHub-siden → **Download ZIP**, og pakk ut filen. Eller klon repoet:
 
 ```
-git clone https://github.com/<your-username>/<this-repo>.git
+git clone https://github.com/<ditt-brukernavn>/<dette-repoet>.git
 ```
 
-### Step 2 – Find your stop ID
+### Steg 2 – Finn holdeplass-ID-en din
 
-Every stop in Norway has an ID that looks like `NSR:StopPlace:12345`. You need one for your bus stop, and one for your train station if you want train times.
+Alle holdeplasser i Norge har en ID som ser slik ut: `NSR:StopPlace:12345`. Du trenger én for bussholdeplassen din, og én for togstasjonen hvis du vil ha togtider.
 
-**Option A – with Node.js.** Open a terminal in the downloaded folder:
+**Alternativ A – med Node.js.** Åpne en terminal i mappen du lastet ned:
 
-- **Mac:** open Terminal, type `cd ` (with a space), drag the folder into the window and press Enter.
-- **Windows:** open the folder in File Explorer, click the address bar, type `cmd` and press Enter.
+- **Mac:** Åpne Terminal, skriv `cd ` (med mellomrom), dra mappen inn i vinduet og trykk Enter.
+- **Windows:** Åpne mappen i Filutforsker, klikk i adressefeltet, skriv `cmd` og trykk Enter.
 
-Then run:
+Kjør så:
 
 ```
 node find-stop.js "Prinsens gate"
 ```
 
-You'll get a list like this:
+Du får en liste som denne:
 
 ```
 NSR:StopPlace:41613      Prinsens gate, Trondheim
 ...
 ```
 
-Copy the ID for your stop. Do the same for your train station, e.g. `node find-stop.js "Trondheim S"`.
+Kopier ID-en til holdeplassen din. Gjør det samme for togstasjonen, f.eks. `node find-stop.js "Trondheim S"`.
 
-**Want only one direction?** A stop usually has a platform (a "quay") for each direction. To list them:
+**Vil du bare ha én retning?** En holdeplass har vanligvis en plattform (en «quay») for hver retning. Slik lister du dem:
 
 ```
 node find-stop.js --quays NSR:StopPlace:41613
 ```
 
-This shows each quay with the buses that currently leave from it, so you can tell which direction is which. Copy the `NSR:Quay:…` ID for the direction you want.
+Du ser hver plattform med bussene som går derfra akkurat nå, så du kan se hvilken retning som er hvilken. Kopier `NSR:Quay:…`-ID-en for retningen du vil ha.
 
-**Option B – without Node.js.** Search for your stop at [stoppested.entur.org](https://stoppested.entur.org) and copy the `NSR:StopPlace:…` ID shown for it.
+**Alternativ B – uten Node.js.** Søk opp holdeplassen din på [stoppested.entur.org](https://stoppested.entur.org) og kopier `NSR:StopPlace:…`-ID-en som vises.
 
-### Step 3 – Put your IDs in the code
+### Steg 3 – Legg inn ID-ene i koden
 
-Open `lambda/index.js` in any text editor (TextEdit, Notepad, VS Code…) and edit the settings block at the top:
+Åpne `lambda/index.js` i et hvilket som helst tekstprogram (TextEdit, Notisblokk, VS Code …) og endre innstillingene øverst:
 
 ```js
 // ===================== CONFIG – EDIT THESE =====================
-const STOP_ID = 'NSR:StopPlace:12345';          // your bus stop
-const QUAY_ID = '';                             // optional: one direction, e.g. 'NSR:Quay:6789'
-const TRAIN_STATION_ID = 'NSR:StopPlace:67890'; // your train station
-const CLIENT_NAME = 'yourname-atbalexa';        // any name: "<you>-<app>"
-const HOW_MANY = 3;                             // how many departures to read out
+const STOP_ID = 'NSR:StopPlace:12345';          // bussholdeplassen din
+const QUAY_ID = '';                             // valgfritt: én retning, f.eks. 'NSR:Quay:6789'
+const TRAIN_STATION_ID = 'NSR:StopPlace:67890'; // togstasjonen din
+const CLIENT_NAME = 'dittnavn-atbalexa';        // valgfritt navn: "<deg>-<app>"
+const HOW_MANY = 3;                             // hvor mange avganger som leses opp
 // ===============================================================
 ```
 
-- Keep the quote marks around each ID.
-- Leave `QUAY_ID` as `''` to hear buses in all directions.
-- Set `CLIENT_NAME` to something that identifies you. Entur asks every app to send a name.
+- Behold anførselstegnene rundt hver ID.
+- La `QUAY_ID` stå som `''` for å høre busser i alle retninger.
+- Sett `CLIENT_NAME` til noe som identifiserer deg. Entur ber alle apper sende med et navn.
 
-Save the file.
+Lagre filen.
 
-### Step 4 – Create the skill in the Alexa console
+### Steg 4 – Opprett skillen i Alexa-konsollen
 
-1. Go to the [Alexa Developer Console](https://developer.amazon.com/alexa/console/ask) and sign in with **the same Amazon account your Echo uses**. If this is your first time, you'll be asked to fill in a short developer profile.
-2. Click **Create Skill**.
-3. **Name:** e.g. `AtB Bus`. **Primary locale:** the language your Echo uses. In the Alexa app, check **Devices → your Echo → Language**. It's usually *English (UK)* or *English (US)*, and these must match exactly.
-4. **Experience type:** *Other*. **Model:** *Custom*. **Hosting service:** *Alexa-hosted (Node.js)*. Then click **Next**.
-5. **Template:** *Start from scratch*. Then click **Next** and **Create Skill**.
-6. Wait a minute or two while Amazon sets up the skill. The **Build**, **Code** and **Test** tabs appear at the top when it's done.
+1. Gå til [Alexa Developer Console](https://developer.amazon.com/alexa/console/ask) og logg inn med **den samme Amazon-kontoen som Echo-en din bruker**. Første gang blir du bedt om å fylle ut en kort utviklerprofil.
+2. Klikk **Create Skill**.
+3. **Name:** f.eks. `AtB Bus`. **Primary locale:** språket Echo-en din bruker. I Alexa-appen finner du det under **Enheter → din Echo → Språk**. Det er vanligvis *English (UK)* eller *English (US)*, og de må stemme nøyaktig overens.
+4. **Experience type:** *Other*. **Model:** *Custom*. **Hosting service:** *Alexa-hosted (Node.js)*. Klikk **Next**.
+5. **Template:** *Start from scratch*. Klikk **Next** og **Create Skill**.
+6. Vent et minutt eller to mens Amazon setter opp skillen. Fanene **Build**, **Code** og **Test** dukker opp øverst når det er ferdig.
 
-### Step 5 – Add the voice commands
+### Steg 5 – Legg inn talekommandoene
 
-1. Open the **Build** tab.
-2. In the left menu, go to **Interaction Model → JSON Editor**.
-3. Select everything in the editor (Cmd+A / Ctrl+A) and delete it.
-4. Paste in the full contents of `interactionModel.json`.
-5. Click **Save**, then **Build skill**. Wait for *"Build successful"* (about a minute).
+1. Åpne **Build**-fanen.
+2. I menyen til venstre går du til **Interaction Model → JSON Editor**.
+3. Merk alt i editoren (Cmd+A / Ctrl+A) og slett det.
+4. Lim inn hele innholdet i `interactionModel.json`.
+5. Klikk **Save**, og deretter **Build skill**. Vent på *«Build successful»* (ca. ett minutt).
 
-> **Want a different wake phrase?** Change `"invocationName": "my bus stop"` before you paste it in. The phrase must be at least two words and all lowercase. It's what you say after "Alexa, ask…"
+> **Vil du ha en annen startfrase?** Endre `"invocationName": "my bus stop"` før du limer inn. Frasen må være minst to ord og bare små bokstaver. Det er det du sier etter «Alexa, ask …».
 
-### Step 6 – Add the code
+### Steg 6 – Legg inn koden
 
-1. Open the **Code** tab.
-2. In the file list on the left, open the **lambda** folder and click **index.js**.
-3. Select everything, delete it, and paste in **your edited** `lambda/index.js`.
-4. Click **package.json** in the same folder, select everything, delete it, and paste in `lambda/package.json`.
-5. Click **Save**, then **Deploy** (top right). Wait for *"Deployment successful"*.
+1. Åpne **Code**-fanen.
+2. I fillisten til venstre åpner du mappen **lambda** og klikker på **index.js**.
+3. Merk alt, slett det, og lim inn **din redigerte** `lambda/index.js`.
+4. Klikk på **package.json** i samme mappe, merk alt, slett det, og lim inn `lambda/package.json`.
+5. Klikk **Save**, og deretter **Deploy** (øverst til høyre). Vent på *«Deployment successful»*.
 
-### Step 7 – Test it in the browser
+### Steg 7 – Test i nettleseren
 
-1. Open the **Test** tab.
-2. Change the dropdown at the top from **Off** to **Development**. This also turns the skill on for your Echo.
-3. Type `ask my bus stop when is the next bus` and press Enter.
-4. Also try `ask my bus stop when is the next train` and `ask my bus stop which buses leave at 4 pm`.
+1. Åpne **Test**-fanen.
+2. Endre nedtrekksmenyen øverst fra **Off** til **Development**. Dette slår også på skillen for Echo-en din.
+3. Skriv `ask my bus stop when is the next bus` og trykk Enter.
+4. Prøv også `ask my bus stop when is the next train` og `ask my bus stop which buses leave at 4 pm`.
 
-Alexa starts each answer with the stop's name ("From …"). If the name is wrong, go back and check the ID in Step 3.
+Alexa starter hvert svar med navnet på holdeplassen («From …»). Er navnet feil, går du tilbake og sjekker ID-en i steg 3.
 
-### Step 8 – Use it on your Echo
+### Steg 8 – Bruk den på Echo-en
 
-You're done. Say:
+Ferdig! Si:
 
-> **"Alexa, ask my bus stop when the next bus leaves."**
+> **«Alexa, ask my bus stop when the next bus leaves.»**
 
-You don't need to publish anything. Development skills work right away on every Echo signed in to your account. To check, open the Alexa app and go to **More → Skills & Games → Your Skills → Dev**. The skill should be listed there.
-
----
-
-## Making changes later
-
-- **Changed the code** (e.g. a new stop): paste it in the **Code** tab, then click **Save** and **Deploy**.
-- **Changed `interactionModel.json`**: paste it in **Build → JSON Editor**, then click **Save** and **Build skill**.
-
-Your Echo uses the new version straight away.
+Du trenger ikke publisere noe. Skills i utviklingsmodus fungerer med en gang på alle Echo-enheter som er logget inn på kontoen din. For å sjekke, åpne Alexa-appen og gå til **Mer → Skills og spill → Dine skills → Dev**. Skillen skal ligge der.
 
 ---
 
-## Troubleshooting
+## Endringer senere
 
-| Problem | Fix |
+- **Endret koden** (f.eks. ny holdeplass): lim den inn i **Code**-fanen, og klikk **Save** og **Deploy**.
+- **Endret `interactionModel.json`**: lim den inn i **Build → JSON Editor**, og klikk **Save** og **Build skill**.
+
+Echo-en bruker den nye versjonen med en gang.
+
+---
+
+## Feilsøking
+
+| Problem | Løsning |
 |---|---|
-| **Echo says it doesn't understand / can't find the skill** | Usually a language mismatch: the Echo's language must exactly match the skill's locale. English (UK) and English (US) count as different. Change the Echo's language, or add the other locale to the skill under **Build → Language settings** and paste the interaction model there too. Also check the Test tab is set to **Development**. |
-| **Wrong stop name in the answer** | The ID in `STOP_ID` or `TRAIN_STATION_ID` is wrong. Look it up again in Step 2. |
-| **"There are no departures…"** | The stop has nothing in the next 3 hours (normal late at night), or you picked a quay with no service. Try with `QUAY_ID = ''`. |
-| **"Sorry, I couldn't reach the timetable"** | Entur didn't answer. Try again. If it keeps happening, check the logs: **Code** tab → **CloudWatch Logs**. |
-| **"Sorry, something went wrong"** | Usually a typo in `index.js`, such as a missing quote mark around an ID. Check the CloudWatch logs for the exact error. |
-| **Buses mixed up with trains** | Bus questions skip trains and train questions skip buses. If your bus stop is also a train station, that's handled automatically. |
-| **Asking for a specific train line doesn't work** | Not supported yet. Train codes like "R70" don't fit Alexa's number slot. Train questions list all trains. |
+| **Echo-en forstår ikke / finner ikke skillen** | Som regel feil språk: Echo-ens språk må være nøyaktig det samme som skillens locale. English (UK) og English (US) regnes som forskjellige. Bytt språk på Echo-en, eller legg til den andre localen i skillen under **Build → Language settings** og lim inn interaction model der også. Sjekk også at Test-fanen står på **Development**. |
+| **Feil holdeplassnavn i svaret** | ID-en i `STOP_ID` eller `TRAIN_STATION_ID` er feil. Finn den på nytt i steg 2. |
+| **«There are no departures …»** | Holdeplassen har ingen avganger de neste 3 timene (normalt sent på natten), eller du har valgt en plattform uten avganger. Prøv med `QUAY_ID = ''`. |
+| **«Sorry, I couldn't reach the timetable»** | Entur svarte ikke. Prøv igjen. Skjer det ofte, sjekk loggene: **Code**-fanen → **CloudWatch Logs**. |
+| **«Sorry, something went wrong»** | Som regel en skrivefeil i `index.js`, f.eks. et manglende anførselstegn rundt en ID. Sjekk CloudWatch-loggene for den eksakte feilen. |
+| **Busser blandes med tog** | Bussspørsmål hopper over tog, og togspørsmål hopper over busser. Er bussholdeplassen også en togstasjon, ordnes det automatisk. |
+| **Det går ikke å spørre om én bestemt toglinje** | Ikke støttet ennå. Togkoder som «R70» passer ikke i Alexas tallfelt. Togspørsmål lister alle tog. |
 
 ---
 
-## How it works
+## Slik fungerer det
 
-1. Alexa turns your speech into an *intent* (`NextBusIntent` or `NextTrainIntent`), plus any line number, time or date you said.
-2. The code in `lambda/index.js` sends a GraphQL query to Entur's Journey Planner API (`https://api.entur.io/journey-planner/v3/graphql`) asking for upcoming departures from your stop.
-3. It filters out cancelled departures, keeps only buses or only trains, optionally keeps a single line, and turns the first few results into a sentence for Alexa to speak.
+1. Alexa gjør om talen din til en *intent* (`NextBusIntent` eller `NextTrainIntent`), pluss eventuelt linjenummer, klokkeslett eller dato du sa.
+2. Koden i `lambda/index.js` sender en GraphQL-spørring til Entur sitt Journey Planner-API (`https://api.entur.io/journey-planner/v3/graphql`) og ber om kommende avganger fra holdeplassen din.
+3. Den fjerner innstilte avganger, beholder bare busser eller bare tog, eventuelt bare én linje, og gjør de første treffene om til en setning Alexa leser opp.
 
-All times are handled in Norwegian time (Europe/Oslo), including the switch between summer and winter time.
+Alle tider håndteres i norsk tid (Europe/Oslo), inkludert overgangen mellom sommer- og vintertid.
 
 ---
 
-## Notes and limitations
+## Merknader og begrensninger
 
-- Alexa doesn't speak Norwegian, so the skill is in English and stop names (Prinsens gate, Gløshaugen…) are read with English pronunciation.
-- It covers one bus stop and one train station. Several stops ("next bus from work") would need an extra slot in the interaction model.
-- Data is provided by Entur under the [Norwegian Licence for Open Government Data (NLOD)](https://data.norge.no/nlod/en/2.0). This project isn't affiliated with AtB, Entur or Amazon.
+- Alexa snakker ikke norsk, så skillen er på engelsk, og holdeplassnavn (Prinsens gate, Gløshaugen …) uttales på engelsk.
+- Den dekker én bussholdeplass og én togstasjon. Flere holdeplasser («next bus from work») krever et ekstra felt i interaction model.
+- Dataene leveres av Entur under [Norsk lisens for offentlige data (NLOD)](https://data.norge.no/nlod/no/2.0). Prosjektet er ikke tilknyttet AtB, Entur eller Amazon.
 
-## License
+## Lisens
 
-MIT. Use it, change it, share it.
+MIT. Bruk den, endre den, del den.
