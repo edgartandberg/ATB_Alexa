@@ -1,0 +1,75 @@
+{
+  "interactionModel": {
+    "languageModel": {
+      "invocationName": "my bus stop",
+      "intents": [
+        {
+          "name": "AMAZON.CancelIntent",
+          "samples": []
+        },
+        {
+          "name": "AMAZON.HelpIntent",
+          "samples": []
+        },
+        {
+          "name": "AMAZON.StopIntent",
+          "samples": []
+        },
+        {
+          "name": "AMAZON.NavigateHomeIntent",
+          "samples": []
+        },
+        {
+          "name": "AMAZON.FallbackIntent",
+          "samples": []
+        },
+        {
+          "name": "NextBusIntent",
+          "slots": [
+            {
+              "name": "line",
+              "type": "AMAZON.NUMBER"
+            },
+            {
+              "name": "time",
+              "type": "AMAZON.TIME"
+            },
+            {
+              "name": "date",
+              "type": "AMAZON.DATE"
+            }
+          ],
+          "samples": [
+            "when is the next bus",
+            "when does the next bus leave",
+            "when's the next bus",
+            "next bus",
+            "next departure",
+            "what buses are leaving",
+            "when does the {line} leave",
+            "when does bus {line} leave",
+            "when does the number {line} leave",
+            "when is the next {line}",
+            "when is the next number {line}",
+            "next bus {line}",
+            "when does line {line} go",
+            "which buses leave at {time}",
+            "when is the next bus at {time}",
+            "next bus at {time}",
+            "next bus after {time}",
+            "what buses leave after {time}",
+            "when is the first bus after {time}",
+            "when does the {line} leave at {time}",
+            "when does the number {line} leave after {time}",
+            "next bus {date} at {time}",
+            "which buses leave {date} at {time}",
+            "when is the first bus {date}",
+            "what buses leave {date}",
+            "when does the {line} leave {date} at {time}"
+          ]
+        }
+      ],
+      "types": []
+    }
+  }
+}
